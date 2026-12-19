@@ -5,16 +5,23 @@
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
   <title>Okto-Abenteuer</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #050a1e; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #050a1e;
+                 touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
     #unity-canvas { position: absolute; display: block; background: #0a1f3c; outline: none; }
     #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
                color: #d9b8ff; font: bold 28px sans-serif; gap: 18px; }
     #bar { width: 320px; height: 14px; border-radius: 7px; background: #1c2a50; overflow: hidden; }
     #fill { width: 0%; height: 100%; background: #b07aff; }
+    #unity-canvas { touch-action: none; }
+    #rotate { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+              background: #050a1e; color: #d9b8ff; font: bold 26px sans-serif; text-align: center; gap: 16px; z-index: 10; }
+    #rotate span { font-size: 64px; }
+    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
   </style>
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="rotate"><span>&#x21bb;</span>Bitte dreh dein Gerät quer</div>
   <div id="loading">Okto-Abenteuer<div id="bar"><div id="fill"></div></div></div>
   <script>
     // fill the whole window; only for extreme shapes (narrower than 4:3, wider than 21:9) add bars
@@ -54,6 +61,13 @@
     };
     document.body.appendChild(script);
     canvas.addEventListener("click", function () { canvas.focus(); });
+    // on phones: go fullscreen on the first touch so the browser bars disappear
+    document.addEventListener("touchend", function goFull() {
+      var el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function () {});
+      document.removeEventListener("touchend", goFull);
+    });
+    document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   </script>
 </body>
 </html>
